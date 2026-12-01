@@ -1,9 +1,10 @@
 """reads database, yo"""
 import csv
 from datetime import datetime
-def table_reading(filepath):
+def read_csv(filepath): # пояснення буде в середу.
     """
     function that reads the table
+    returns 2 dictionaries: transaction logs and graph values, in this order
     """
     graph = {}
     transactions = {}
@@ -39,6 +40,22 @@ def table_reading(filepath):
                 graph[sender].append(transaction_id)
 
 
-    return graph, transactions
+    return transactions, graph
 
-print(table_reading("transactions.csv"))
+trans, gra = read_csv("transactions.csv")
+
+def kosaraju_graph_prep(graph, transactions):
+    """prepares both returns of reading graph for building the kosaraju algorithm"""
+    graph_prep = {}
+    graph_prep_reverse = {}
+    for account in graph:
+        graph_prep.setdefault(account, [])
+        graph_prep_reverse.setdefault(account, [])
+    for account_id in graph:
+        for subaccount in graph[account_id]:
+            target_account = transactions[subaccount][1]
+            graph_prep[account_id].append(target_account)
+            graph_prep_reverse[target_account].append(account_id)
+    return graph_prep, graph_prep_reverse
+
+print(kosaraju_graph_prep(gra, trans))
