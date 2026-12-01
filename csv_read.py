@@ -2,10 +2,6 @@
 import csv
 from datetime import datetime
 def read_csv(filepath): # пояснення буде в середу.
-    """
-    function that reads the table
-    returns 2 dictionaries: transaction logs and graph values, in this order
-    """
     graph = {}
     transactions = {}
     with open(filepath, encoding="utf-8", newline="") as table:
@@ -40,13 +36,11 @@ def read_csv(filepath): # пояснення буде в середу.
                 graph[sender].append(transaction_id)
 
 
-    return transactions, graph
+    return graph, transactions
 
 trans, gra = read_csv("transactions.csv")
 
-def kosaraju_graph_prep(graph, transactions):
-    """prepares both returns of reading graph for building the kosaraju algorithm
-    this is almost the graph with all of its values that only need to be compiled"""
+def kosaraju(graph, transactions): #майже готово!
     graph_prep = {}
     graph_prep_reverse = {}
     for account in graph:
@@ -61,13 +55,34 @@ def kosaraju_graph_prep(graph, transactions):
     visited = set()
     finished_order = []
 
-    def dfs(variable):
+    def dfs1(variable):
         visited.add(variable)
         for neighbour in graph_prep[variable]:
             if neighbour not in visited:
-                dfs(neighbour)
+                dfs1(neighbour)
         finished_order.append(variable)
 
     for instance in graph_prep:
         if instance not in visited:
-            dfs(instance)
+            dfs1(instance)
+
+    components = []
+
+    def dfs2(variable, component):
+        visited.add(variable)
+        for neighbour in graph_prep_reverse[variable]:
+            if neighbour not in visited:
+                dfs2(neighbour, component)
+        component.append(variable)
+
+    visited = set()
+
+    for item in reversed(finished_order):
+        if item not in visited:
+            component = []
+            dfs2(item, component)
+        components.append(component)
+
+    return components
+graph, transactions = read_csv("transactions.csv")
+print(kosaraju(graph, transactions))
