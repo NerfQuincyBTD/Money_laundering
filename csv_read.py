@@ -45,17 +45,29 @@ def read_csv(filepath): # пояснення буде в середу.
 trans, gra = read_csv("transactions.csv")
 
 def kosaraju_graph_prep(graph, transactions):
-    """prepares both returns of reading graph for building the kosaraju algorithm"""
+    """prepares both returns of reading graph for building the kosaraju algorithm
+    this is almost the graph with all of its values that only need to be compiled"""
     graph_prep = {}
     graph_prep_reverse = {}
     for account in graph:
         graph_prep.setdefault(account, [])
         graph_prep_reverse.setdefault(account, [])
     for account_id in graph:
-        for subaccount in graph[account_id]:
-            target_account = transactions[subaccount][1]
+        for transaction_id in graph[account_id]:
+            target_account = transactions[transaction_id][1]
             graph_prep[account_id].append(target_account)
             graph_prep_reverse[target_account].append(account_id)
-    return graph_prep, graph_prep_reverse
 
-print(kosaraju_graph_prep(gra, trans))
+    visited = set()
+    finished_order = []
+
+    def dfs(variable):
+        visited.add(variable)
+        for neighbour in graph_prep[variable]:
+            if neighbour not in visited:
+                dfs(neighbour)
+        finished_order.append(variable)
+
+    for instance in graph_prep:
+        if instance not in visited:
+            dfs(instance)
