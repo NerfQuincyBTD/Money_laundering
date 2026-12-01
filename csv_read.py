@@ -14,7 +14,6 @@ def read_csv(filepath): # пояснення буде в середу.
             sender = row["source_account_id"]
             target = row["target_account_id"]
             amount = int(row["amount_minor"])
-            currency = row["currency"]
             payment_type = row["payment_type"]
             channel = row["channel"]
             status = row["status"]
@@ -24,7 +23,6 @@ def read_csv(filepath): # пояснення буде в середу.
                 target,
                 amount,
                 timestamp,
-                currency,
                 payment_type,
                 channel,
                 status,
@@ -40,7 +38,7 @@ def read_csv(filepath): # пояснення буде в середу.
 
 trans, gra = read_csv("transactions.csv")
 
-def kosaraju(graph, transactions): #майже готово!
+def kosaraju(graph, transactions): #graph and transactions from read_csv
     graph_prep = {}
     graph_prep_reverse = {}
     for account in graph:
@@ -84,5 +82,3 @@ def kosaraju(graph, transactions): #майже готово!
         components.append(component)
 
     return components
-graph, transactions = read_csv("transactions.csv")
-print(kosaraju(graph, transactions))
