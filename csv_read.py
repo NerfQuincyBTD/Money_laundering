@@ -82,3 +82,4 @@ def kosaraju(graph, transactions): #graph and transactions from read_csv
         components.append(component)
 
     return components
+print(read_csv("transactions.csv"))
