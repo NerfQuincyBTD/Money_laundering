@@ -2,6 +2,10 @@
 import csv
 from datetime import datetime
 def read_csv(filepath): # пояснення буде в середу.
+    """
+    Reads csv file and returns 2 dicts: graph of account/associated transactions
+    and transaction/all related info to
+    """
     graph = {}
     transactions = {}
     with open(filepath, encoding="utf-8", newline="") as table:
@@ -36,9 +40,14 @@ def read_csv(filepath): # пояснення буде в середу.
 
     return graph, transactions
 
-trans, gra = read_csv("transactions.csv")
+gra, trans = read_csv("transactions.csv")
 
 def kosaraju(graph, transactions): #graph and transactions from read_csv
+    """
+    Kosaraju algorithm
+    takes a graph, performs DFS and rearranges the graph
+    then does DFS on the rearranged graph to form strong connections
+    """
     graph_prep = {}
     graph_prep_reverse = {}
     for account in graph:
@@ -82,4 +91,4 @@ def kosaraju(graph, transactions): #graph and transactions from read_csv
         components.append(component)
 
     return components
-print(read_csv("transactions.csv"))
+print(kosaraju(gra, trans))
