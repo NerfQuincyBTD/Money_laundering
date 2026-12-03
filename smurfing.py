@@ -18,3 +18,7 @@ for transaction_id, transaction in completed_txs.items():
         accounts[transaction[1]] = [[],[]]
     accounts[transaction[0]][1].append((transaction_id, transaction))
     accounts[transaction[1]][0].append((transaction_id, transaction))
+
+for account in accounts:
+    accounts[account][0] = sorted(accounts[account][0], key = lambda x: x[1][3])
+    accounts[account][1] = sorted(accounts[account][1], key = lambda x: x[1][3])
