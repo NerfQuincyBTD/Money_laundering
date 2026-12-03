@@ -1,24 +1,35 @@
 from datetime import timedelta
 from csv_read import read_csv
-# completed_txs[transaction_id] = (sender, target, amount, timestamp, payment_type, channel, status, reference)
+SENDER = 0
+RECEIVER = 1
+AMOUNT = 2
+TIMESTAMP = 3
+PAYMENT_TYPE = 4
+CHANNEL = 5
+STATUS = 6
+REFERENCE = 7
+# Index for dictionary [accounts]
+INBOUND = 0
+OUTBOUND = 1
+def get_dict_accounts(transactions: dict[str, tuple]) -> dict[str, list[list[tuple[str, tuple]]]]:
+    completed_txs = {}
+    for transaction_id, transaction in transactions.items():
+        if transaction[STATUS] == "completed":
+            completed_txs[transaction_id] = transaction
 
-graph, transactions = read_csv("transactions.csv")
+    accounts = {}
+    for transaction_id, transaction in completed_txs.items():
+        sender = transaction[SENDER]
+        receiver = transaction[RECEIVER]
+        if sender not in accounts:
+            accounts[sender] = [[],[]]
+        if receiver not in accounts:
+            accounts[receiver] = [[],[]]
+        accounts[sender][OUTBOUND].append((transaction_id, transaction))
+        accounts[receiver][INBOUND].append((transaction_id, transaction))
 
-completed_txs = {}
-for transaction_id, transaction in transactions.items():
-    if transaction[6] == "completed":
-        completed_txs[transaction_id] = transaction
-print(len(transactions), len(completed_txs))
+    for account in accounts:
+        accounts[account][INBOUND] = sorted(accounts[account][INBOUND], key = lambda x: x[1][TIMESTAMP])
+        accounts[account][OUTBOUND] = sorted(accounts[account][OUTBOUND], key = lambda x: x[1][TIMESTAMP])
 
-accounts = {}
-for transaction_id, transaction in completed_txs.items():
-    if transaction[0] not in accounts:
-        accounts[transaction[0]] = [[],[]]
-    if transaction[1] not in accounts:
-        accounts[transaction[1]] = [[],[]]
-    accounts[transaction[0]][1].append((transaction_id, transaction))
-    accounts[transaction[1]][0].append((transaction_id, transaction))
-
-for account in accounts:
-    accounts[account][0] = sorted(accounts[account][0], key = lambda x: x[1][3])
-    accounts[account][1] = sorted(accounts[account][1], key = lambda x: x[1][3])
+    return accounts
