@@ -33,3 +33,24 @@ def get_dict_accounts(transactions: dict[str, tuple]) -> dict[str, list[list[tup
         accounts[account][OUTBOUND] = sorted(accounts[account][OUTBOUND], key = lambda x: x[1][TIMESTAMP])
 
     return accounts
+
+_ ,transactions = read_csv("transactions.csv")
+accounts_dict = get_dict_accounts(transactions)
+
+def smurfing(accounts_dict):
+    suspicious_transactions = []
+    for account, acc_transactions in accounts_dict.items():
+        out_transaction_list = acc_transactions[OUTBOUND]
+        for id_out_transaction, out_transaction in out_transaction_list:
+            middleman = out_transaction[RECEIVER]
+            middleman_out_list = accounts_dict[middleman][OUTBOUND]
+            for id_out_transaction_middleman, middleman_out_transaction in middleman_out_list:
+                if middleman_out_transaction[TIMESTAMP] < out_transaction[TIMESTAMP]:
+                    continue
+                if middleman_out_transaction[TIMESTAMP] - out_transaction[TIMESTAMP] > timedelta(hours=2):
+                    break
+
+                if middleman_out_transaction[AMOUNT] == out_transaction[AMOUNT]:
+                    suspicious_transactions.append(((id_out_transaction, out_transaction),
+                    (id_out_transaction_middleman, middleman_out_transaction)))
+    return suspicious_transactions
