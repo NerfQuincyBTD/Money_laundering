@@ -1,7 +1,0 @@
-A → B
-B → C
-C → A
-C → D
-D → E
-E → D
-F
