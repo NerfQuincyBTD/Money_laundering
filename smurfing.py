@@ -54,3 +54,24 @@ def smurfing(accounts_dict):
                     suspicious_transactions.append(((id_out_transaction, out_transaction),
                     (id_out_transaction_middleman, middleman_out_transaction)))
     return suspicious_transactions
+
+def search_fragmentation(suspicious_transactions):
+    transfers_between_pair = {}
+    for suspicious_transaction in suspicious_transactions:
+        first_transaction, second_transaction = suspicious_transaction
+        sender = first_transaction[1][SENDER]
+        receiver = second_transaction[1][RECEIVER]
+
+        if sender == receiver:
+            continue
+
+        pair = (sender, receiver)
+        if pair not in transfers_between_pair:
+            transfers_between_pair[pair] = []
+        transfers_between_pair[pair].append(suspicious_transaction)
+    transfers_between_suspects = {}
+    for pair, routs in transfers_between_pair.items():
+        if len(routs) >= 2:
+            transfers_between_suspects[pair] = routs
+
+    return transfers_between_suspects
