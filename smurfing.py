@@ -1,5 +1,4 @@
 from datetime import timedelta
-from csv_read import read_csv
 SENDER = 0
 RECEIVER = 1
 AMOUNT = 2
@@ -14,7 +13,7 @@ OUTBOUND = 1
 def get_dict_accounts(transactions: dict[str, tuple]) -> dict[str, list[list[tuple[str, tuple]]]]:
     completed_txs = {}
     for transaction_id, transaction in transactions.items():
-        if transaction[STATUS] == "completed":
+        if transaction[STATUS] == "completed" and transaction[PAYMENT_TYPE] == "transfer":
             completed_txs[transaction_id] = transaction
 
     accounts = {}
@@ -34,28 +33,29 @@ def get_dict_accounts(transactions: dict[str, tuple]) -> dict[str, list[list[tup
 
     return accounts
 
-_ ,transactions = read_csv("transactions.csv")
-accounts_dict = get_dict_accounts(transactions)
-
-def smurfing(accounts_dict):
+def smurfing(accounts_dict, delta_t: timedelta):
     suspicious_transactions = []
     for account, acc_transactions in accounts_dict.items():
         out_transaction_list = acc_transactions[OUTBOUND]
         for id_out_transaction, out_transaction in out_transaction_list:
             middleman = out_transaction[RECEIVER]
+            if middleman == account or middleman not in accounts_dict:
+                continue
             middleman_out_list = accounts_dict[middleman][OUTBOUND]
             for id_out_transaction_middleman, middleman_out_transaction in middleman_out_list:
                 if middleman_out_transaction[TIMESTAMP] < out_transaction[TIMESTAMP]:
                     continue
-                if middleman_out_transaction[TIMESTAMP] - out_transaction[TIMESTAMP] > timedelta(hours=2):
+                if middleman_out_transaction[TIMESTAMP] - out_transaction[TIMESTAMP] > delta_t:
                     break
+                if middleman_out_transaction[RECEIVER] in (account, middleman):
+                    continue
 
                 if middleman_out_transaction[AMOUNT] == out_transaction[AMOUNT]:
                     suspicious_transactions.append(((id_out_transaction, out_transaction),
                     (id_out_transaction_middleman, middleman_out_transaction)))
     return suspicious_transactions
 
-def search_fragmentation(suspicious_transactions):
+def search_fragmentation(suspicious_transactions, min_intermediaries: int):
     transfers_between_pair = {}
     for suspicious_transaction in suspicious_transactions:
         first_transaction, second_transaction = suspicious_transaction
@@ -71,7 +71,8 @@ def search_fragmentation(suspicious_transactions):
         transfers_between_pair[pair].append(suspicious_transaction)
     transfers_between_suspects = {}
     for pair, routs in transfers_between_pair.items():
-        if len(routs) >= 2:
+        intermediaries = {r[0][1][RECEIVER] for r in routs}
+        if len(intermediaries) >= min_intermediaries:
             transfers_between_suspects[pair] = routs
 
     return transfers_between_suspects
