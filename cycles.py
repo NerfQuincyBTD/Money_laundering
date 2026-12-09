@@ -3,7 +3,6 @@ Written by Artemko Tkachuk
 
 this, for now, is a very bad code, that can work as a placeholder
 that i am NOT satisfied with, but i want to sleep
-i will fix it in the morning
 """
 
 from bisect import bisect_right
