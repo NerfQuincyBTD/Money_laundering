@@ -60,6 +60,7 @@ def kosaraju(graph, transactions): #graph and transactions from read_csv
 
     visited = set()
     finished_order = []
+    stack = []
 
     for instance in graph_prep:
         if instance not in visited and not stack:
