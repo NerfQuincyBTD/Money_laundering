@@ -40,7 +40,6 @@ def read_csv(filepath): # пояснення буде в середу.
 
     return graph, transactions
 
-gra, trans = read_csv("transactions.csv")
 
 def kosaraju(graph, transactions): #graph and transactions from read_csv
     """
@@ -62,33 +61,38 @@ def kosaraju(graph, transactions): #graph and transactions from read_csv
     visited = set()
     finished_order = []
 
-    def dfs1(variable):
-        visited.add(variable)
-        for neighbour in graph_prep[variable]:
-            if neighbour not in visited:
-                dfs1(neighbour)
-        finished_order.append(variable)
-
     for instance in graph_prep:
-        if instance not in visited:
-            dfs1(instance)
-
-    components = []
-
-    def dfs2(variable, component):
-        visited.add(variable)
-        for neighbour in graph_prep_reverse[variable]:
-            if neighbour not in visited:
-                dfs2(neighbour, component)
-        component.append(variable)
+        if instance not in visited and not stack:
+            stack = [instance]
+            visited.add(instance)
+        while stack:
+            for neighbour in graph_prep[stack[-1]]:
+                if neighbour not in visited:
+                    visited.add(neighbour)
+                    stack.append(neighbour)
+                    break
+            else:
+                finished_order.append(stack.pop())
 
     visited = set()
+    components = []
+    reversed_order = reversed(finished_order)
+    for item in reversed_order:
+        if item not in visited and not stack:
+            stack = [item]
+            component = [item]
+            visited.add(item)
+            while stack:
+                for neighbour in graph_prep_reverse[stack[-1]]:
+                    if neighbour not in visited:
+                        visited.add(neighbour)
+                        stack.append(neighbour)
+                        component.append(neighbour)
+                        break
+                else:
+                    stack.pop()
+            components.append(component)
 
-    for item in reversed(finished_order):
-        if item not in visited:
-            component = []
-            dfs2(item, component)
-        components.append(component)
+
 
     return components
-print(kosaraju(gra, trans))
