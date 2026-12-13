@@ -1,4 +1,4 @@
-transaction_id,timestamp_utc,source_account_id,target_account_id,amount_minor,,payment_type,channel,status,reference
+transaction_id,timestamp_utc,source_account_id,target_account_id,amount_minor,payment_type,channel,status,reference
 TX000001,2025-02-01T00:10:00Z,ACC0299,ACC0282,15625,purchase,online,completed,REF000001
 TX000002,2025-02-01T00:20:00Z,ACC0006,ACC0009,21658,transfer,branch,completed,REF000002
 TX000003,2025-02-01T00:25:00Z,ACC0055,ACC0046,67115,transfer,branch,completed,REF000003

@@ -26,6 +26,26 @@ def main():
     graph, transactions = csv_read.read_csv(args.file)
     components = csv_read.kosaraju(graph, transactions)
 
+    max_flow_dict = {}
+    for sourse in graph:
+        visited = set()
+        stack = [sourse]
+        while stack:
+            current = stack.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            for transaction_id in graph[current]:
+                transaction = transactions[transaction_id]
+                next_check = transaction[1]
+                if next not in visited:
+                    stack.append(next_check)
+        for sink in graph:
+            if sourse != sink:
+                flow, _ = max_flow.max_flow(graph, transactions, sourse, sink)
+                if flow >= 600000:
+                    max_flow_dict[(sourse, sink)] = flow
+
     all_cycles = cycles.find_cycles(graph, transactions, components)
     accounts_in_cycles = []
     for cycl in all_cycles:
@@ -36,7 +56,7 @@ def main():
     transfers_between_suspects = smurfing.search_fragmentation(suspicious_transactions, 5)
 
     money_graph, sum_of_money = page_rank.create_graph(transactions)
-    coeficient = page_rank.coeficient(money_graph, accounts_in_cycles, transfers_between_suspects)
+    coeficient = page_rank.coeficient(money_graph, accounts_in_cycles, transfers_between_suspects, max_flow_dict)
     page_rank_graph, suspicious_user = page_rank.page_rank(coeficient, money_graph, sum_of_money)
     print(page_rank_graph, suspicious_user)
 

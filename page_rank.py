@@ -29,7 +29,12 @@ def create_graph(transactions: dict) -> tuple[dict, dict]:
     return money_graph, sum_of_money
 
 
-def coeficient(graph: dict, cycles: list[list], smyrfing: dict) -> dict:
+def coeficient(
+        money_graph: dict,
+        cycles: list[list],
+        smyrfing: dict,
+        max_flow: dict
+        ) -> dict:
     """
     calculating coeficient for users
 
@@ -39,11 +44,21 @@ def coeficient(graph: dict, cycles: list[list], smyrfing: dict) -> dict:
     smyrfing is dict from search_fragmentation func
     """
 
-    users = graph.keys()
+    users = money_graph.keys()
     users_coeficient = {user : 1 for user in users}
     cycle_users = set()
     smyrfing_senders_reciviers = set()
     smyrfing_intermediary = set()
+    for source, sink in max_flow.keys():
+        if max_flow[(source, sink)] >= 1000000:
+            users_coeficient[source] += 3
+            users_coeficient[sink] += 3
+        elif max_flow[(source, sink)] >= 800000:
+            users_coeficient[source] += 2
+            users_coeficient[sink] += 2
+        elif max_flow[(source, sink)] >= 600000:
+            users_coeficient[source] += 1
+            users_coeficient[sink] += 1
     for cycl in cycles:
         for user in cycl:
             users_coeficient[user] += 2 if user not in cycle_users else 1
