@@ -67,8 +67,7 @@ def coeficient(
         users_coeficient[sender] += 3 if sender not in smyrfing_senders_reciviers else 3/2
         users_coeficient[recivier] += 3 if recivier not in smyrfing_senders_reciviers else 3/2
         smyrfing_senders_reciviers.update({sender} | {recivier})
-        for route in routes:
-            intermediary = route[0][1][1]
+        for intermediary in routes['intermediaries']:
             users_coeficient[intermediary] += 1.5 if intermediary not in smyrfing_intermediary else 1.5/2
             smyrfing_intermediary.add(intermediary)
     sum_user_coeficient = sum(users_coeficient.values())
