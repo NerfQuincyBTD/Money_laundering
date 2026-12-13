@@ -33,7 +33,7 @@ def get_dict_accounts(transactions: dict[str, tuple]) -> dict[str, list[list[tup
         accounts[account][OUTBOUND] = sorted(accounts[account][OUTBOUND], key = lambda x: x[1][TIMESTAMP])
     return accounts
 
-def smurfing(accounts_dict, delta_t: timedelta):
+def smurfing(accounts_dict, delta_t=timedelta(hours=168)):
     suspicious_transactions = []
     for account, acc_transactions in accounts_dict.items():
         out_transaction_list = acc_transactions[OUTBOUND]
@@ -53,7 +53,7 @@ def smurfing(accounts_dict, delta_t: timedelta):
                 (id_out_transaction_middleman, middleman_out_transaction)))
     return suspicious_transactions
 
-def search_fragmentation(suspicious_transactions, min_intermediaries: int):
+def search_fragmentation(suspicious_transactions, min_intermediaries: int = 5):
     transfers_between_pair = {}
     for suspicious_transaction in suspicious_transactions:
         first_transaction, second_transaction = suspicious_transaction
