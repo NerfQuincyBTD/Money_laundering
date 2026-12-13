@@ -3,32 +3,40 @@ Implementation of weighted PageRank for ranking accounts by risk level
 """
 
 
-def create_graph(graph: dict):
+def create_graph(transactions: dict) -> tuple[dict, dict]:
     """
     creates a 2 graph where keys is users_id and values is transcation and transaction sum
+
+    args:
+    transactions is dict from read_csv func
     """
 
-    new_graph = {}
-    for tuples in graph.values():
+    money_graph = {}
+    for tuples in transactions.values():
         sender, recivier, money, status = tuples[0], tuples[1], tuples[2], tuples[6]
         if status == 'completed':
-            if sender not in new_graph:
-                new_graph[sender] = {}
-            if recivier not in new_graph:
-                new_graph[recivier] = {}
-            if recivier not in new_graph[sender]:
-                new_graph[sender][recivier] = money
+            if sender not in money_graph:
+                money_graph[sender] = {}
+            if recivier not in money_graph:
+                money_graph[recivier] = {}
+            if recivier not in money_graph[sender]:
+                money_graph[sender][recivier] = money
             else:
-                new_graph[sender][recivier] += money
+                money_graph[sender][recivier] += money
     sum_of_money = {}
-    for moneys, transactions in new_graph.values():
-        sum_of_money[moneys] = sum(transactions.values())
-    return new_graph, sum_of_money
+    for moneys, transaction in money_graph.items():
+        sum_of_money[moneys] = sum(transaction.values())
+    return money_graph, sum_of_money
 
 
 def coeficient(graph: dict, cycles: list[list], smyrfing: dict) -> dict:
     """
     calculating coeficient for users
+
+    args:
+    graph is first dict from create_graph func
+    cycles is list[list] from cycle_accounts func
+    smyrfing is dict from search_fragmentation func
     """
 
     users = graph.keys()
@@ -66,6 +74,15 @@ def calculate_coeficient(
         ) -> float:
     """
     calculating page rank coeficient for a user
+
+    args:
+    user is str of user_id
+    previous_rank is dict with previous PageRank values
+    money_graph is first dict from create_graph func
+    sum_of_money is second dict from create_graph func
+    user_coeficient is coeficient of user from users_coeficient dict
+    hanging_coeficient is coeficient of all hanging vertices wich calculated as the sum of the ranks of all pendant vertices.
+    d is attenuation coefficient, which is usually equal to 0.85
     """
 
     rank_addend = 0
@@ -81,6 +98,11 @@ def calculate_coeficient(
 def page_rank(user_coeficient: dict, weighted_graph: dict, sum_of_money: dict) -> tuple[dict, list]:
     """
     page rank function
+
+    args:
+    user_coeficient is dict from coeficient func
+    weighted_graph is first dict from create_graph func
+    sum_of_money is second dict from create_graph func
     """
 
     epsilon = 0.0001
@@ -106,7 +128,8 @@ def page_rank(user_coeficient: dict, weighted_graph: dict, sum_of_money: dict) -
         page_rank_graph = new_rank
         change = max(abs(previous_graph[user] - page_rank_graph[user]) for user in page_rank_graph)
     suspicious_user_list = []
+    user_count = len(page_rank_graph)
     for users in page_rank_graph:
-        if page_rank_graph[users] >= 0.8:
+        if page_rank_graph[users] * user_count >= 1.75:
             suspicious_user_list.append(users)
     return page_rank_graph, suspicious_user_list

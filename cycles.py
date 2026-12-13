@@ -54,7 +54,7 @@ def find_cycles(
     graph,
     transactions,
     components,
-    window=timedelta(hours=72),
+    window=timedelta(hours=168),
     max_length=6,
     min_ratio=0.9,
     payment_types=None,
