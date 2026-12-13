@@ -19,7 +19,7 @@ def main():
     parser.add_argument(
         '--file',
         type = str,
-        default = 'transactions_demo_25000.csv',
+        default = 'transactions_demo_5000.csv',
         help = 'Road to csv file'
     )
     args = parser.parse_args()
@@ -27,6 +27,7 @@ def main():
     components = csv_read.kosaraju(graph, transactions)
 
     max_flow_dict = {}
+    network = max_flow.build_network(graph, transactions)
     for sourse in graph:
         visited = set()
         stack = [sourse]
@@ -38,11 +39,11 @@ def main():
             for transaction_id in graph[current]:
                 transaction = transactions[transaction_id]
                 next_check = transaction[1]
-                if next not in visited:
+                if next_check not in visited:
                     stack.append(next_check)
         for sink in graph:
             if sourse != sink:
-                flow, _ = max_flow.max_flow(graph, transactions, sourse, sink)
+                flow, _ = max_flow.max_flow_on_network(network, sourse, sink)
                 if flow >= 600000:
                     max_flow_dict[(sourse, sink)] = flow
 
