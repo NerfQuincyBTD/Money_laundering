@@ -1,10 +1,8 @@
 """maxflow and min cut, algorithm Edmonds-Karp(BFS)"""
 
-def max_flow(graph, transactions, source, sink): #graph and transaction come from read_csv
+def build_network(graph, transactions): #graph and transaction come from read_csv
     """
-    Edmonds-Karp algorithm
-    finds max flow from source to sink and min cut edges
-    returns (flow, cut), where cut is a list of (acouunt from, account to)
+    будує мережу один раз та повертає (capacity, base)
     """
     capacity = {} # capacity[u][v] - sum of all u -> v transactions
     for account in graph: #по рахунках
@@ -17,16 +15,24 @@ def max_flow(graph, transactions, source, sink): #graph and transaction come fro
                 continue
             capacity.setdefault(target_account, {}) #якщо одержувача немає в словнику
             capacity[account_id][target_account] = capacity[account_id].get(target_account, 0) + amount # записуємо ємність ребра
-    if source not in capacity or sink not in capacity or source == sink: # потоку бути не може
-        return 0, []
 
-    residual = {} #залишкова мережа
+    base = {} #залишкова мережа
     for account in capacity: #по всіх рахунках
-        residual.setdefault(account, {})
-    for account in capacity: #по всіх рахунках
+        base.setdefault(account, {})
+    for account in capacity: #по  всіх рахунках
         for neighbour in capacity[account]: #по ребрах що виходять з ребра на якому зараз
-            residual[account][neighbour] = capacity[account][neighbour] #пряме ребро має повну ємність
-            residual[neighbour].setdefault(account, 0) #зворотнє ребро має 0, якщо його ще нема
+            base[account][neighbour] = capacity[account][neighbour] #пряме ребро має повну ємність
+            base[neighbour].setdefault(account, 0) #зворотнє ребро 0, якщо його ще нема
+    return capacity, base
+
+def max_flow_on_network(network, source, sink):
+    """
+    Edmonds-Karp: returns (flow, cut), cut is a list of (account from, account to)
+    """
+    capacity, base = network
+    if source not in capacity or sink not in capacity or source == sink: # потоку не може бути
+        return 0, []
+    residual = {account: dict(edges) for account, edges in base.items()} #копія для цього запиту
 
     flow = 0
     while True: #поки існує шлях від source до sink
@@ -69,3 +75,6 @@ def max_flow(graph, transactions, source, sink): #graph and transaction come fro
                 cut.append((account, neighbour))
 
     return flow, cut #максимальний потік і ребра мінімального розрізу
+
+def max_flow(graph, transactions, source, sink):
+    return max_flow_on_network(build_network(graph, transactions), source, sink)
