@@ -147,3 +147,14 @@ def page_rank(user_coeficient: dict, weighted_graph: dict, sum_of_money: dict) -
         if page_rank_graph[users] * user_count >= 1.75:
             suspicious_user_list.append(users)
     return page_rank_graph, suspicious_user_list
+
+def collect_evidence(suspicious_users, all_cycles, smurfing_results,
+                     max_flow_dict, transactions):
+    evidence = {}
+
+    for user in suspicious_users:
+        evidence[user] = {
+            "cycles": [],
+            "smurfing": [],
+            "max_flow": []
+        }

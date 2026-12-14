@@ -19,7 +19,7 @@ def main():
     parser.add_argument(
         '--file',
         type = str,
-        default = 'transactions_demo_5000.csv',
+        default = 'transactions.csv',
         help = 'Road to csv file'
     )
     args = parser.parse_args()
@@ -59,8 +59,7 @@ def main():
     money_graph, sum_of_money = page_rank.create_graph(transactions)
     coeficient = page_rank.coeficient(money_graph, accounts_in_cycles, transfers_between_suspects, max_flow_dict)
     page_rank_graph, suspicious_user = page_rank.page_rank(coeficient, money_graph, sum_of_money)
-    print(page_rank_graph, suspicious_user)
-
+    return page_rank_graph, suspicious_user, accounts_in_cycles, transfers_between_suspects
 
 if __name__ == '__main__':
-    main()
+    print(main())
